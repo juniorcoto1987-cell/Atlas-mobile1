@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>Atlas Mobile • Gerar QR Code</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#2b3b55;--text:#edf4ff;--muted:#91a4bf;--mint:#35f0c0;--blue:#62b5ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#172b43 0,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:620px;margin:auto;padding:24px 18px 12px}
+a{color:var(--mint);text-decoration:none}
+h1{font-size:22px;margin:0 0 5px;letter-spacing:.04em}
+main{max-width:620px;margin:auto;padding:12px 14px 40px}
+.panel{background:linear-gradient(145deg,#121e31,#0f1727);border:1px solid var(--line);border-radius:18px;padding:18px;margin:10px 0}
+p{color:var(--muted);font-size:13px;line-height:1.55}
+label{display:block;color:#c4d3e8;font-size:12px;margin:14px 0 6px}
+input{width:100%;padding:14px;border-radius:11px;border:1px solid var(--line);background:#091221;color:var(--text);font:inherit}
+button{width:100%;padding:13px;border:0;border-radius:12px;margin-top:11px;background:linear-gradient(100deg,#22d8b1,#67c7ff);color:#06121b;font-weight:750;font-size:14px}
+button.secondary{background:#202b40;color:#dbe7f7;border:1px solid #354760}
+#qrwrap{display:none;margin:18px auto 8px;padding:16px;background:#fff;border-radius:14px;width:max-content;max-width:100%;min-height:180px;align-items:center;justify-content:center}
+#qrwrap img,#qrwrap canvas{max-width:100%;height:auto}
+#msg{min-height:20px;color:#ffca83;font-size:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:420px){.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="./">← Voltar ao Atlas</a><h1>GERADOR DE QR CODE</h1><p>Transforme o link do seu aplicativo em um QR Code para abrir e compartilhar pelo WhatsApp.</p></header>
+<main>
+<section class="panel">
+<label for="appurl">Cole aqui o link do aplicativo</label>
+<input id="appurl" type="url" inputmode="url" placeholder="https://..." autocomplete="url">
+<button id="generate">GERAR QR CODE</button>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="qrwrap"><div id="qrcode"></div></div>
+<div class="actions">
+<button class="secondary" id="download" disabled>BAIXAR QR CODE</button>
+<button class="secondary" id="whatsapp" disabled>COMPARTILHAR NO WHATSAPP</button>
+</div>
+<button class="secondary" id="copy" disabled>COPIAR LINK</button>
+</section>
+<section class="panel"><strong>Como usar</strong><p>1. Cole o endereço público do aplicativo. 2. Toque em “Gerar QR Code”. 3. Baixe a imagem ou compartilhe o link pelo WhatsApp. Quem receber poderá apontar a câmera do celular para o QR Code e abrir o endereço.</p><p>O QR Code contém somente o endereço informado. Confira se o link abre corretamente antes de compartilhar.</p></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const input=document.getElementById('appurl');
+const wrap=document.getElementById('qrwrap');
+const qrbox=document.getElementById('qrcode');
+const msg=document.getElementById('msg');
+const download=document.getElementById('download');
+const whatsapp=document.getElementById('whatsapp');
+const copy=document.getElementById('copy');
+let currentUrl='';
+function validUrl(value){try{const u=new URL(value);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}}
+document.getElementById('generate').addEventListener('click',()=>{
+ const value=input.value.trim();
+ if(!validUrl(value)){msg.textContent='Cole um endereço completo começando com https:// ou http://.';wrap.style.display='none';download.disabled=whatsapp.disabled=copy.disabled=true;return}
+ if(typeof QRCode==='undefined'){msg.textContent='Não foi possível carregar o gerador de QR Code. Verifique sua conexão e atualize a página.';return}
+ currentUrl=value;qrbox.innerHTML='';
+ new QRCode(qrbox,{text:value,width:240,height:240,colorDark:'#07111f',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ wrap.style.display='flex';msg.textContent='QR Code gerado. Confira o endereço antes de compartilhar.';
+ download.disabled=whatsapp.disabled=copy.disabled=false;
+});
+download.addEventListener('click',()=>{
+ const canvas=qrbox.querySelector('canvas');
+ const img=qrbox.querySelector('img');
+ const data=canvas?canvas.toDataURL('image/png'):img?.src;
+ if(!data){msg.textContent='Gere o QR Code novamente para baixar.';return}
+ const a=document.createElement('a');a.href=data;a.download='atlas-mobile-qr.png';a.click();
+});
+whatsapp.addEventListener('click',()=>{if(currentUrl)window.open('https://wa.me/?text='+encodeURIComponent('Acesse o aplicativo por este link: '+currentUrl),'_blank','noopener')});
+copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(currentUrl);msg.textContent='Link copiado.'}catch{input.select();msg.textContent='Selecione e copie o link no campo acima.'}});
+</script>
+</body>
+</html>
