@@ -18,8 +18,19 @@ footer{text-align:center;color:#657893;font-size:10px;padding:8px}
 @media(min-width:600px){main{padding-top:10px}.grid{grid-template-columns:repeat(4,1fr)}}
 </style></head>
 <body>
-<header><div><h1>ATLAS MOBILE</h1><small>ARBITRAGEM INTELIGENTE</small></div><div class="status">MODO TESTE</div></header>
-<main>
+<header><div><h1>ATLAS MOBILE</h1><small>ARBITRAGEM INTELIGENTE</small></div><div style="display:flex;align-items:center;gap:8px"><button id="qrOpen" type="button" aria-label="Abrir QR Code" title="Compartilhar por QR Code" style="width:42px;height:42px;margin:0;padding:8px;border:1px solid #35f0c0;background:#102a2a;color:#35f0c0;border-radius:12px;font-size:22px">▦</button><div class="status">MODO TESTE</div></div></header>
+<div id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle" style="display:none;position:fixed;inset:0;z-index:20;background:#020711ef;padding:20px;align-items:center;justify-content:center">
+<section style="width:min(100%,390px);background:#111a2b;border:1px solid #35f0c0;border-radius:20px;padding:20px;text-align:center">
+<button id="qrClose" type="button" aria-label="Fechar" style="width:38px;float:right;margin:0;padding:6px;background:#202b40;color:#edf4ff">✕</button>
+<h2 id="qrTitle" style="clear:both;padding-top:12px">COMPARTILHAR ATLAS MOBILE</h2>
+<p class="muted">Aponte a câmera para o QR Code ou copie o endereço abaixo e envie por mensagem, Instagram ou e-mail.</p>
+<div style="background:white;border-radius:14px;padding:14px;display:inline-block;margin:10px auto"><div id="qrImage" style="width:220px;height:220px;display:grid;place-items:center;color:#222;font-size:12px">Carregando QR Code…</div></div>
+<label for="shareUrl" style="text-align:left">Endereço para compartilhar</label>
+<input id="shareUrl" readonly value="https://juniorcoto1987-cell.github.io/Atlas-mobile1/" style="font-size:12px">
+<button id="copyUrl" type="button">COPIAR ENDEREÇO</button>
+<button id="shareLink" class="secondary" type="button">COMPARTILHAR…</button>
+<p id="qrFeedback" class="muted" aria-live="polite"></p>
+</section></div><main>
 <div class="notice"><b>Coleta ao vivo ainda não conectada.</b> Esta versão já calcula oportunidades com odds inseridas. Os conectores das casas precisam ser desenvolvidos e validados individualmente; nenhum número demonstrativo é apresentado como cotação real.</div>
 <div class="grid">
 <div class="stat"><span>Casas planejadas</span><strong>5</strong></div>
@@ -41,7 +52,16 @@ footer{text-align:center;color:#657893;font-size:10px;padding:8px}
 <footer>ATLAS MOBILE • interface leve para Android</footer>
 </main>
 <nav class="tabs"><a href="#"><span>⌂</span>Início</a><a href="#calculator"><span>⌗</span>Calculadora</a><a href="#houses"><span>◎</span>Casas</a></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+const shareAddress="https://juniorcoto1987-cell.github.io/Atlas-mobile1/";
+const qrModal=document.getElementById("qrModal");
+const qrImage=document.getElementById("qrImage");
+document.getElementById("qrOpen").addEventListener("click",()=>{qrModal.style.display="flex";if(!qrImage.dataset.ready){if(window.QRCode){qrImage.innerHTML="";new QRCode(qrImage,{text:shareAddress,width:220,height:220,colorDark:"#07111f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});qrImage.dataset.ready="1";}else{qrImage.textContent="Gerador indisponível. Copie o endereço abaixo.";}}});
+document.getElementById("qrClose").addEventListener("click",()=>qrModal.style.display="none");
+qrModal.addEventListener("click",e=>{if(e.target===qrModal)qrModal.style.display="none";});
+document.getElementById("copyUrl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(shareAddress);document.getElementById("qrFeedback").textContent="Endereço copiado!";}catch(e){const field=document.getElementById("shareUrl");field.select();document.execCommand("copy");document.getElementById("qrFeedback").textContent="Endereço selecionado para copiar."; }});
+document.getElementById("shareLink").addEventListener("click",async()=>{if(navigator.share){try{await navigator.share({title:"Atlas Mobile",text:"Acesse o Atlas Mobile:",url:shareAddress});}catch(e){}}else{document.getElementById("qrFeedback").textContent="Copie o endereço para enviar pelo aplicativo que preferir."; }});
 const names=['Jogou','CopaWin','1win','GolDeOuro','Jogano'];
 const labels=['Resultado 1','Resultado 2','Resultado 3'];
 const oddsEl=document.getElementById('odds');
