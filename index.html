@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><title>Atlas Mobile</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#23324a;--text:#edf4ff;--muted:#91a4bf;--mint:#35f0c0;--purple:#a78bfa;--blue:#62b5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#172b43 0,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:21px;letter-spacing:.08em;margin:0}header small{display:block;color:var(--mint);font-size:10px;letter-spacing:.16em;margin-top:3px}.status{border:1px solid #5b477e;color:#d4c5ff;background:#211a35;border-radius:99px;padding:6px 10px;font-size:11px}
+main{padding:0 14px 90px;max-width:720px;margin:auto}.notice{background:#172238;border:1px solid #30425e;border-radius:14px;padding:12px;color:#c4d3e8;font-size:12px;line-height:1.5;margin:8px 0 14px}.notice b{color:var(--purple)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel{background:linear-gradient(145deg,#121e31,#0f1727);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:24px;margin-top:5px}.mint{color:var(--mint)}.purple{color:var(--purple)}
+h2{font-size:14px;margin:0 0 12px;letter-spacing:.04em}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+label{display:block;color:#b9c8dc;font-size:11px;margin:9px 0 5px}input,select{width:100%;background:#091221;border:1px solid #2b3b55;color:var(--text);border-radius:10px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:1px solid var(--mint);border-color:var(--mint)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.book{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:end;margin:8px 0}
+button{border:0;border-radius:12px;background:linear-gradient(100deg,#22d8b1,#67c7ff);color:#06121b;font-weight:750;padding:13px 15px;width:100%;font-size:14px;margin-top:12px}button.secondary{background:#202b40;color:#dbe7f7;border:1px solid #354760}
+.result{background:#0b1d23;border:1px solid #1b7968;border-radius:14px;padding:13px;margin-top:12px}.result strong{color:var(--mint);font-size:22px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}.tabs a{color:#9fb0c7;text-decoration:none;font-size:10px;text-align:center}.tabs a span{display:block;font-size:18px;margin-bottom:2px}
+footer{text-align:center;color:#657893;font-size:10px;padding:8px}
+@media(min-width:600px){main{padding-top:10px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div><h1>ATLAS MOBILE</h1><small>ARBITRAGEM INTELIGENTE</small></div><div class="status">MODO TESTE</div></header>
+<main>
+<div class="notice"><b>Coleta ao vivo ainda não conectada.</b> Esta versão já calcula oportunidades com odds inseridas. Os conectores das casas precisam ser desenvolvidos e validados individualmente; nenhum número demonstrativo é apresentado como cotação real.</div>
+<div class="grid">
+<div class="stat"><span>Casas planejadas</span><strong>5</strong></div>
+<div class="stat"><span>Arbitragens calculadas</span><strong class="mint" id="count">0</strong></div>
+<div class="stat"><span>Margem atual</span><strong class="purple" id="margin">—</strong></div>
+<div class="stat"><span>Estado da coleta</span><strong style="font-size:14px;color:#d6b7ff">Aguardando conectores</strong></div>
+</div>
+<section class="panel" id="calculator"><h2>CALCULADORA DE ARBITRAGEM</h2>
+<p class="muted">Insira as melhores odds para cada resultado do mesmo mercado. Use apenas cotações equivalentes, com as mesmas regras de liquidação.</p>
+<div class="row"><div><label>Valor total (R$)</label><input id="stake" type="number" min="0.01" step="0.01" value="100"></div><div><label>Resultados</label><select id="outcomes"><option value="2">2 resultados</option><option value="3" selected>3 resultados</option></select></div></div>
+<div id="odds"></div>
+<button id="calculate">CALCULAR DISTRIBUIÇÃO</button><div id="output" aria-live="polite"></div>
+</section>
+<section class="panel" id="houses"><h2>CASAS MONITORADAS</h2>
+<div class="muted">Lista de integração planejada. A leitura automática depende de endpoints públicos permitidos ou de uma integração compatível com as regras de cada site. Login, CAPTCHA, bloqueios e mudanças de página podem impedir a captura.</div>
+<div id="houseList"></div>
+</section>
+<section class="panel"><h2>SEGURANÇA DO PROJETO</h2><p class="muted">Sem apostas automáticas. O Atlas apenas compara e calcula. Uma arbitragem matemática não garante lucro realizado: odds podem mudar, mercados podem ter regras diferentes, apostas podem ser limitadas ou anuladas e taxas podem alterar o resultado.</p></section>
+<footer>ATLAS MOBILE • interface leve para Android</footer>
+</main>
+<nav class="tabs"><a href="#"><span>⌂</span>Início</a><a href="#calculator"><span>⌗</span>Calculadora</a><a href="#houses"><span>◎</span>Casas</a></nav>
+<script>
+const names=['Jogou','CopaWin','1win','GolDeOuro','Jogano'];
+const labels=['Resultado 1','Resultado 2','Resultado 3'];
+const oddsEl=document.getElementById('odds');
+function renderInputs(){const n=+document.getElementById('outcomes').value;oddsEl.innerHTML=Array.from({length:n},(_,i)=>'<div class="book"><div><label>'+labels[i]+'</label><input id="label'+i+'" value="'+labels[i]+'" aria-label="Nome do resultado '+(i+1)+'"></div><div><label>Odd</label><input id="odd'+i+'" type="number" min="1.01" step="0.01" placeholder="Ex.: 2.10"></div></div>').join('')}
+document.getElementById('outcomes').addEventListener('change',renderInputs);renderInputs();
+document.getElementById('houseList').innerHTML=names.map(n=>'<div class="book"><div style="padding:10px 0">'+n+'</div><div style="color:#b9a3ed;font-size:11px;text-align:right;padding:10px 0">Não conectado</div></div>').join('');
+document.getElementById('calculate').addEventListener('click',()=>{
+ const n=+document.getElementById('outcomes').value, total=Number(document.getElementById('stake').value);
+ const odds=Array.from({length:n},(_,i)=>Number(document.getElementById('odd'+i).value));
+ const out=document.getElementById('output');
+ if(!(total>0)||odds.some(x=>!Number.isFinite(x)||x<=1)){out.innerHTML='<div class="notice">Preencha o investimento e todas as odds com valores maiores que 1,00.</div>';return}
+ const inv=odds.reduce((s,o)=>s+1/o,0), margin=(1/inv-1)*100;
+ const payout=total/inv;
+ const rows=odds.map((o,i)=>({label:document.getElementById('label'+i).value||labels[i],stake:total*(1/o)/inv,ret:payout}));
+ const profitable=inv<1;
+ document.getElementById('count').textContent=profitable?'1':'0';
+ document.getElementById('margin').textContent=(margin>=0?'+':'')+margin.toFixed(2)+'%';
+ out.innerHTML='<div class="result"><div class="muted">'+(profitable?'Arbitragem matemática encontrada':'Sem arbitragem nesta combinação')+'</div><strong>'+(margin>=0?'+':'')+margin.toFixed(2)+'%</strong><div class="muted">Retorno igualado estimado: R$ '+payout.toFixed(2).replace('.',',')+' • '+(payout-total>=0?'Lucro':'Prejuízo')+': R$ '+Math.abs(payout-total).toFixed(2).replace('.',',')+'</div><hr style="border:0;border-top:1px solid #245348;margin:12px 0">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;margin:8px 0"><span>'+escapeHtml(r.label)+'</span><b>R$ '+r.stake.toFixed(2).replace('.',',')+'</b></div>').join('')+'<div class="muted">Cálculo teórico antes de taxas, limites, variação de odds e regras específicas das casas.</div></div>';
+});
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></body></html>
