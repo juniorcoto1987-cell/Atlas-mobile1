@@ -1,85 +1,178 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d18"><link rel="manifest" href="./manifest.webmanifest"><title>Atlas Mobile</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b16">
+<title>Juros Compostos</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#23324a;--text:#edf4ff;--muted:#91a4bf;--mint:#35f0c0;--purple:#a78bfa;--blue:#62b5ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#172b43 0,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:21px;letter-spacing:.08em;margin:0}header small{display:block;color:var(--mint);font-size:10px;letter-spacing:.16em;margin-top:3px}.status{border:1px solid #5b477e;color:#d4c5ff;background:#211a35;border-radius:99px;padding:6px 10px;font-size:11px}
-main{padding:0 14px 90px;max-width:720px;margin:auto}.notice{background:#172238;border:1px solid #30425e;border-radius:14px;padding:12px;color:#c4d3e8;font-size:12px;line-height:1.5;margin:8px 0 14px}.notice b{color:var(--purple)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel{background:linear-gradient(145deg,#121e31,#0f1727);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:24px;margin-top:5px}.mint{color:var(--mint)}.purple{color:var(--purple)}
-h2{font-size:14px;margin:0 0 12px;letter-spacing:.04em}.muted{color:var(--muted);font-size:12px;line-height:1.5}
-label{display:block;color:#b9c8dc;font-size:11px;margin:9px 0 5px}input,select{width:100%;background:#091221;border:1px solid #2b3b55;color:var(--text);border-radius:10px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:1px solid var(--mint);border-color:var(--mint)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.book{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:end;margin:8px 0}
-button{border:0;border-radius:12px;background:linear-gradient(100deg,#22d8b1,#67c7ff);color:#06121b;font-weight:750;padding:13px 15px;width:100%;font-size:14px;margin-top:12px}button.secondary{background:#202b40;color:#dbe7f7;border:1px solid #354760}
-.result{background:#0b1d23;border:1px solid #1b7968;border-radius:14px;padding:13px;margin-top:12px}.result strong{color:var(--mint);font-size:22px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}.tabs a{color:#9fb0c7;text-decoration:none;font-size:10px;text-align:center}.tabs a span{display:block;font-size:18px;margin-bottom:2px}
-footer{text-align:center;color:#657893;font-size:10px;padding:8px}
-@media(min-width:600px){main{padding-top:10px}.grid{grid-template-columns:repeat(4,1fr)}}
-</style></head>
-<body>
-<header><div><h1>ATLAS MOBILE</h1><small>ARBITRAGEM INTELIGENTE</small></div><div style="display:flex;align-items:center;gap:8px"><button id="qrOpen" type="button" aria-label="Abrir QR Code" title="Compartilhar por QR Code" style="width:42px;height:42px;margin:0;padding:8px;border:1px solid #35f0c0;background:#102a2a;color:#35f0c0;border-radius:12px;font-size:22px">▦</button><div class="status">MODO TESTE</div></div></header>
-<div id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle" style="display:none;position:fixed;inset:0;z-index:20;background:#020711ef;padding:20px;align-items:center;justify-content:center">
-<section style="width:min(100%,390px);background:#111a2b;border:1px solid #35f0c0;border-radius:20px;padding:20px;text-align:center">
-<button id="qrClose" type="button" aria-label="Fechar" style="width:38px;float:right;margin:0;padding:6px;background:#202b40;color:#edf4ff">✕</button>
-<h2 id="qrTitle" style="clear:both;padding-top:12px">COMPARTILHAR ATLAS MOBILE</h2>
-<p class="muted">Aponte a câmera para o QR Code ou copie o endereço abaixo e envie por mensagem, Instagram ou e-mail.</p>
-<div style="background:white;border-radius:14px;padding:14px;display:inline-block;margin:10px auto"><div id="qrImage" style="width:220px;height:220px;display:grid;place-items:center;color:#222;font-size:12px">Carregando QR Code…</div></div>
-<label for="shareUrl" style="text-align:left">Endereço para compartilhar</label>
-<input id="shareUrl" readonly value="https://juniorcoto1987-cell.github.io/Atlas-mobile1/" style="font-size:12px">
-<button id="copyUrl" type="button">COPIAR ENDEREÇO</button>
-<button id="shareLink" class="secondary" type="button">COMPARTILHAR…</button>
-<p id="qrFeedback" class="muted" aria-live="polite"></p>
-</section></div><main>
-<div class="notice"><b>Coleta ao vivo ainda não conectada.</b> Esta versão já calcula oportunidades com odds inseridas. Os conectores das casas precisam ser desenvolvidos e validados individualmente; nenhum número demonstrativo é apresentado como cotação real.</div>
-<div class="grid">
-<div class="stat"><span>Casas planejadas</span><strong>5</strong></div>
-<div class="stat"><span>Arbitragens calculadas</span><strong class="mint" id="count">0</strong></div>
-<div class="stat"><span>Margem atual</span><strong class="purple" id="margin">—</strong></div>
-<div class="stat"><span>Estado da coleta</span><strong style="font-size:14px;color:#d6b7ff">Aguardando conectores</strong></div>
+:root{color-scheme:dark;--bg:#070b16;--panel:#10182b;--panel2:#0c1323;--blue:#20c7ff;--blue2:#087cff;--purple:#9a65ff;--muted:#91a4c2;--white:#eef7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#142b50 0%,var(--bg) 55%);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--white);min-height:100vh;padding:22px 14px 36px}
+main{max-width:520px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}.brand{font-size:12px;letter-spacing:2px;color:var(--muted)}.live{font-size:10px;color:#67e5ff;border:1px solid #155778;border-radius:30px;padding:6px 10px}
+h1{font-size:27px;letter-spacing:1.3px;margin:0 0 5px;font-weight:850}.subtitle{color:var(--muted);font-size:12px;margin-bottom:18px}
+.card{background:linear-gradient(145deg,rgba(18,29,51,.97),rgba(9,16,31,.98));border:1px solid #1d3453;border-radius:20px;padding:18px;box-shadow:0 12px 35px #0006;margin-bottom:14px}
+.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--muted)}.amount{font-size:34px;font-weight:800;color:var(--blue);margin:5px 0 2px;text-shadow:0 0 22px #0aaaff55}.gain{font-size:12px;color:#55e2bd}
+.chart-wrap{height:185px;margin:14px -3px 0}canvas{width:100%;height:100%;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{background:var(--panel2);border:1px solid #20314c;border-radius:13px;padding:11px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.field input,.field select{width:100%;background:transparent;color:var(--white);border:0;outline:0;font:inherit;font-size:16px;min-width:0}.field select option{background:#10182b}
+.stepper{display:flex;align-items:center;gap:7px}.stepper input{text-align:center}.stepper button{border:1px solid #245078;background:#122b48;color:#5bd8ff;border-radius:9px;width:30px;height:30px;font-size:19px;line-height:1;cursor:pointer;flex:none}
+.rate-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#0b1425;border-radius:12px;padding:12px}.stat span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.stat strong{font-size:16px}
+button.simulate{width:100%;margin-top:15px;border:0;border-radius:14px;padding:16px;background:linear-gradient(100deg,var(--blue2),#12cfff);color:#03101d;font-size:14px;font-weight:900;letter-spacing:1.4px;box-shadow:0 0 25px #00aaff40;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}.tabbtn{border:1px solid #245078;background:#101e33;color:#9db4d2;border-radius:12px;padding:12px 8px;font-weight:800;font-size:12px}.tabbtn.active{background:linear-gradient(100deg,#087cff,#12cfff);color:#03101d;border-color:#20c7ff}.hidden{display:none!important}.choice{display:flex;gap:8px;align-items:flex-start;background:#0b1425;border:1px solid #203b5d;border-radius:12px;padding:12px;margin:8px 0}.choice input{width:auto;margin-top:4px;accent-color:#20c7ff}.result-big{font-size:27px;font-weight:850;color:var(--blue);margin:6px 0}.odds-chart{width:100%;height:170px;display:block;margin-top:12px}.note{font-size:10px;color:#7186a5;text-align:center;margin:13px 0 0;line-height:1.5}.section-title{font-size:13px;font-weight:700;margin-bottom:12px}.round-row{display:grid;grid-template-columns:.8fr .9fr 1fr 1fr;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid #20314c;font-size:10px}.round-row input{width:100%;min-width:0;background:#0b1425;border:1px solid #29405e;border-radius:8px;color:#eef7ff;padding:8px;font-size:14px}.round-return{color:#55e2bd;font-weight:750;font-size:11px;overflow-wrap:anywhere}.compound-toggle{display:flex;gap:9px;align-items:flex-start;background:#0b1425;border:1px solid #155778;border-radius:12px;padding:12px;margin:10px 0}.compound-toggle input{accent-color:#20c7ff;margin-top:3px;flex:none}.compound-toggle small{display:block;color:#91a4c2;margin-top:3px;line-height:1.4}.round-head{color:#91a4c2;font-size:9px;letter-spacing:.5px}.next-stake{background:#0b1425;border:1px solid #155778;border-radius:12px;padding:12px;margin-top:12px}.next-stake strong{display:block;color:#20c7ff;font-size:22px;margin-top:4px}
+@media(max-width:360px){h1{font-size:23px}.amount{font-size:29px}.card{padding:14px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">ATLAS FINANCE · SIMULADOR</div><div style="display:flex;align-items:center;gap:9px"><button id="qrOpen" type="button" aria-label="Mostrar QR Code" title="Compartilhar" style="width:34px;height:34px;padding:0;margin:0;border:1px solid #20c7ff;border-radius:9px;background:#0c2136;color:#20c7ff;font-size:19px">▦</button><div class="live">● OFFLINE</div></div></header>
+<div id="qrModal" style="display:none;position:fixed;inset:0;z-index:50;background:#050914ee;align-items:center;justify-content:center;padding:20px">
+ <section style="width:min(100%,340px);background:#10182b;border:1px solid #20c7ff;border-radius:16px;padding:18px;text-align:center">
+  <button id="qrClose" type="button" style="width:auto;float:right;margin:0;padding:5px 10px;background:#17243a;color:#eef7ff">✕</button>
+  <h2 style="clear:both;padding-top:12px">COMPARTILHAR ATLAS FINANCE</h2>
+  <p class="subtitle">Leia o código com a câmera do celular.</p>
+  <div style="background:#fff;padding:12px;border-radius:10px;display:inline-block;margin:8px"><div id="qrImage" style="width:210px;height:210px"></div></div>
+  <p id="qrMsg" class="subtitle">Link da calculadora</p>
+  <button id="qrCopy" class="simulate" type="button">COPIAR LINK</button>
+ </section>
 </div>
-<section class="panel" id="calculator"><h2>CALCULADORA DE ARBITRAGEM</h2>
-<p class="muted">Insira as melhores odds para cada resultado do mesmo mercado. Use apenas cotações equivalentes, com as mesmas regras de liquidação.</p>
-<div class="row"><div><label>Valor total (R$)</label><input id="stake" type="number" min="0.01" step="0.01" value="100"></div><div><label>Resultados</label><select id="outcomes"><option value="2">2 resultados</option><option value="3" selected>3 resultados</option></select></div></div>
-<div id="odds"></div>
-<button id="calculate">CALCULAR DISTRIBUIÇÃO</button><div id="output" aria-live="polite"></div>
+<nav class="tabs"><button class="tabbtn active" id="tabPrincipal">JUROS COMPOSTOS</button><button class="tabbtn" id="tabOdds">JUROS COMPOSTOS COM ODDS</button></nav>
+<div id="painelPrincipal">
+<h1>JUROS COMPOSTOS</h1><div class="subtitle">Visualize a evolução do seu dinheiro ao longo do tempo</div>
+<section class="card">
+ <div class="eyebrow">MONTANTE PROJETADO</div><div class="amount" id="total">R$ 0,00</div><div class="gain" id="gain">+ R$ 0,00 em rendimentos</div>
+ <div class="chart-wrap"><canvas id="chart" aria-label="Gráfico de crescimento do patrimônio"></canvas></div>
+ <div class="eyebrow" style="display:flex;justify-content:space-between"><span>INÍCIO</span><span id="chartEnd">PRAZO FINAL</span></div>
 </section>
-<section class="panel" id="houses"><h2>CASAS MONITORADAS</h2>
-<div class="muted">Lista de integração planejada. A leitura automática depende de endpoints públicos permitidos ou de uma integração compatível com as regras de cada site. Login, CAPTCHA, bloqueios e mudanças de página podem impedir a captura.</div>
-<div id="houseList"></div>
+<section class="card">
+ <div class="section-title">Parâmetros da simulação</div>
+ <div class="grid">
+  <div class="field"><label>Capital inicial (R$)</label><input id="capital" type="number" min="0" step="100" value="10000"></div>
+  <div class="field"><label>Aporte mensal (R$)</label><input id="aporte" type="number" min="0" step="50" value="500"></div>
+  <div class="field"><label>Prazo em meses</label><div class="stepper"><button data-step="meses" data-delta="-1">−</button><input id="meses" type="number" min="0" value="12"><button data-step="meses" data-delta="1">+</button></div></div>
+  <div class="field"><label>Prazo em dias</label><div class="stepper"><button data-step="dias" data-delta="-1">−</button><input id="dias" type="number" min="0" value="0"><button data-step="dias" data-delta="1">+</button></div></div>
+ </div>
+ <div class="rate-row">
+  <div class="field"><label>Taxa de juros (%)</label><input id="taxa" type="number" min="0" step="0.1" value="1"></div>
+  <div class="field"><label>Periodicidade da taxa</label><select id="periodo"><option value="mes">Ao mês</option><option value="dia">Ao dia</option><option value="ano">Ao ano</option></select></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><span>TOTAL INVESTIDO</span><strong id="investido">R$ 0,00</strong></div>
+  <div class="stat"><span>JUROS ACUMULADOS</span><strong id="juros" style="color:#42dfbd">R$ 0,00</strong></div>
+ </div>
+ <button class="simulate" id="simular">SIMULAR</button>
+ <div class="note">Estimativa matemática; não representa garantia de rentabilidade.<br>Os cálculos são feitos no próprio aparelho.</div>
 </section>
-<section class="panel"><h2>SEGURANÇA DO PROJETO</h2><p class="muted">Sem apostas automáticas. O Atlas apenas compara e calcula. Uma arbitragem matemática não garante lucro realizado: odds podem mudar, mercados podem ter regras diferentes, apostas podem ser limitadas ou anuladas e taxas podem alterar o resultado.</p></section>
-<footer>ATLAS MOBILE • interface leve para Android</footer>
+</div>
+<div id="painelOdds" class="hidden">
+<h1>JUROS COMPOSTOS COM ODDS</h1><div class="subtitle">Simule a evolução da banca em apostas sucessivas</div>
+<section class="card">
+ <div class="eyebrow">BANCA FINAL PROJETADA</div><div class="result-big" id="oddsFinal">R$ 0,00</div><div class="gain" id="oddsGain">Lucro projetado: R$ 0,00</div>
+ <canvas id="oddsChart" class="odds-chart" aria-label="Gráfico de evolução da banca"></canvas>
+ <div class="stats"><div class="stat"><span>BANCA INICIAL</span><strong id="oddsInitial">R$ 0,00</strong></div><div class="stat"><span>LUCRO PROJETADO</span><strong id="oddsProfit" style="color:#42dfbd">R$ 0,00</strong></div></div>
+</section>
+<section class="card">
+ <div class="section-title">Parâmetros das apostas</div>
+ <div class="grid">
+  <div class="field"><label>Banca inicial (R$)</label><input id="oddsBank" type="number" min="0.01" step="0.01" value="100"></div>
+  <div class="field"><label>Odd por aposta</label><input id="oddsValue" type="number" min="1.01" step="0.01" value="1.59"></div>
+  <div class="field"><label>Quantidade de apostas</label><div class="stepper"><button type="button" data-odds-step="-1">−</button><input id="oddsCount" type="number" min="1" max="100" value="5"><button type="button" data-odds-step="1">+</button></div></div>
+ </div>
+ <div class="section-title" style="margin-top:14px">Como deseja reinvestir?</div>
+ <label class="choice"><input type="radio" name="oddsMode" value="all" checked><span><b>Reinvestir todo o retorno</b><br><small>Todo o saldo final de uma aposta vira a próxima aposta.</small></span></label>
+ <label class="choice"><input type="radio" name="oddsMode" value="profit"><span><b>Preservar a banca inicial</b><br><small>Mantém o capital inicial separado e reinveste apenas os lucros acumulados.</small></span></label>
+ <div class="section-title" style="margin-top:16px">Composição entre as apostas</div>
+ <label class="compound-toggle"><input id="compoundCarry" type="checkbox" checked><span><b>Usar o resultado anterior na próxima odd</b><small>Marcado: o retorno de uma etapa vira automaticamente a próxima aposta. Desmarcado: cada etapa começa pela banca inicial.</small></span></label>
+ <div class="section-title">Odds de cada etapa</div>
+ <div class="round-row round-head"><span>ETAPA</span><span>ODD</span><span>APOSTADO</span><span>RETORNO</span></div>
+ <div id="oddsRounds"></div>
+ <div class="next-stake"><span class="eyebrow">VALOR QUE SEGUE PARA A PRÓXIMA APOSTA</span><strong id="nextStake">R$ 0,00</strong></div>
+ <button class="simulate" id="oddsSimulate">SIMULAR SEQUÊNCIA</button>
+ <div class="note">Cenário hipotético de acertos consecutivos. Não considera perdas, impostos ou limites de aposta. Uma aposta perdida pode reduzir ou zerar o valor arriscado; odds não garantem lucro.</div>
+</section>
+</div>
 </main>
-<nav class="tabs"><a href="#"><span>⌂</span>Início</a><a href="#calculator"><span>⌗</span>Calculadora</a><a href="#houses"><span>◎</span>Casas</a></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const shareAddress="https://juniorcoto1987-cell.github.io/Atlas-mobile1/";
-const qrModal=document.getElementById("qrModal");
-const qrImage=document.getElementById("qrImage");
-document.getElementById("qrOpen").addEventListener("click",()=>{qrModal.style.display="flex";if(!qrImage.dataset.ready){if(window.QRCode){qrImage.innerHTML="";new QRCode(qrImage,{text:shareAddress,width:220,height:220,colorDark:"#07111f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});qrImage.dataset.ready="1";}else{qrImage.textContent="Gerador indisponível. Copie o endereço abaixo.";}}});
-document.getElementById("qrClose").addEventListener("click",()=>qrModal.style.display="none");
-qrModal.addEventListener("click",e=>{if(e.target===qrModal)qrModal.style.display="none";});
-document.getElementById("copyUrl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(shareAddress);document.getElementById("qrFeedback").textContent="Endereço copiado!";}catch(e){const field=document.getElementById("shareUrl");field.select();document.execCommand("copy");document.getElementById("qrFeedback").textContent="Endereço selecionado para copiar."; }});
-document.getElementById("shareLink").addEventListener("click",async()=>{if(navigator.share){try{await navigator.share({title:"Atlas Mobile",text:"Acesse o Atlas Mobile:",url:shareAddress});}catch(e){}}else{document.getElementById("qrFeedback").textContent="Copie o endereço para enviar pelo aplicativo que preferir."; }});
-const names=['Jogou','CopaWin','1win','GolDeOuro','Jogano'];
-const labels=['Resultado 1','Resultado 2','Resultado 3'];
-const oddsEl=document.getElementById('odds');
-function renderInputs(){const n=+document.getElementById('outcomes').value;oddsEl.innerHTML=Array.from({length:n},(_,i)=>'<div class="book"><div><label>'+labels[i]+'</label><input id="label'+i+'" value="'+labels[i]+'" aria-label="Nome do resultado '+(i+1)+'"></div><div><label>Odd</label><input id="odd'+i+'" type="number" min="1.01" step="0.01" placeholder="Ex.: 2.10"></div></div>').join('')}
-document.getElementById('outcomes').addEventListener('change',renderInputs);renderInputs();
-document.getElementById('houseList').innerHTML=names.map(n=>'<div class="book"><div style="padding:10px 0">'+n+'</div><div style="color:#b9a3ed;font-size:11px;text-align:right;padding:10px 0">Não conectado</div></div>').join('');
-document.getElementById('calculate').addEventListener('click',()=>{
- const n=+document.getElementById('outcomes').value, total=Number(document.getElementById('stake').value);
- const odds=Array.from({length:n},(_,i)=>Number(document.getElementById('odd'+i).value));
- const out=document.getElementById('output');
- if(!(total>0)||odds.some(x=>!Number.isFinite(x)||x<=1)){out.innerHTML='<div class="notice">Preencha o investimento e todas as odds com valores maiores que 1,00.</div>';return}
- const inv=odds.reduce((s,o)=>s+1/o,0), margin=(1/inv-1)*100;
- const payout=total/inv;
- const rows=odds.map((o,i)=>({label:document.getElementById('label'+i).value||labels[i],stake:total*(1/o)/inv,ret:payout}));
- const profitable=inv<1;
- document.getElementById('count').textContent=profitable?'1':'0';
- document.getElementById('margin').textContent=(margin>=0?'+':'')+margin.toFixed(2)+'%';
- out.innerHTML='<div class="result"><div class="muted">'+(profitable?'Arbitragem matemática encontrada':'Sem arbitragem nesta combinação')+'</div><strong>'+(margin>=0?'+':'')+margin.toFixed(2)+'%</strong><div class="muted">Retorno igualado estimado: R$ '+payout.toFixed(2).replace('.',',')+' • '+(payout-total>=0?'Lucro':'Prejuízo')+': R$ '+Math.abs(payout-total).toFixed(2).replace('.',',')+'</div><hr style="border:0;border-top:1px solid #245348;margin:12px 0">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;margin:8px 0"><span>'+escapeHtml(r.label)+'</span><b>R$ '+r.stake.toFixed(2).replace('.',',')+'</b></div>').join('')+'<div class="muted">Cálculo teórico antes de taxas, limites, variação de odds e regras específicas das casas.</div></div>';
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number.isFinite(n)?n:0);
+function calc(){
+ let capital=Math.max(0,Number($('capital').value)||0), aporte=Math.max(0,Number($('aporte').value)||0);
+ let months=Math.max(0,parseInt($('meses').value)||0), days=Math.max(0,parseInt($('dias').value)||0);
+ let rate=Math.max(0,Number($('taxa').value)||0)/100, unit=$('periodo').value;
+ // Convert all time to monthly-equivalent periods; daily rate compounds for each day.
+ let periods=unit==='dia'?months*30+days:unit==='ano'?(months+days/30)/12:months+days/30;
+ let perRate=unit==='dia'?rate:unit==='ano'?Math.pow(1+rate,1/12)-1:rate;
+ let n=Math.max(0,Math.ceil(periods* (unit==='dia'?1:1)));
+ let values=[],balance=capital,invested=capital;
+ let totalDays=months*30+days, steps=Math.max(1,Math.min(600,Math.ceil(totalDays/30)));
+ for(let i=0;i<=steps;i++){
+   let t=steps?i/steps:0, elapsed=periods*t;
+   let r=unit==='dia'?rate:perRate;
+   let count=unit==='dia'?Math.round(totalDays*t):Math.round(elapsed*100)/100;
+   let v=capital*Math.pow(1+r,count);
+   let contributionPeriods=unit==='dia'?Math.floor(count/30):Math.floor(elapsed);
+   for(let k=1;k<=contributionPeriods;k++) v+=aporte*Math.pow(1+r,Math.max(0,count-k*(unit==='dia'?30:1)));
+   values.push(v);
+ }
+ let final=values[values.length-1]||capital, monthsForInvest=Math.floor(totalDays/30), totalInvest=capital+aporte*monthsForInvest;
+ $('total').textContent=money(final);$('gain').textContent='+ '+money(final-totalInvest)+' em rendimentos';
+ $('investido').textContent=money(totalInvest);$('juros').textContent=money(final-totalInvest);
+ $('chartEnd').textContent=totalDays?`${totalDays} DIAS`:'PRAZO FINAL';draw(values);
+}
+function draw(values){
+ const c=$('chart'),dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();c.width=rect.width*dpr;c.height=rect.height*dpr;
+ const x=c.getContext('2d');x.scale(dpr,dpr);let w=rect.width,h=rect.height,p=10;
+ x.clearRect(0,0,w,h);for(let j=1;j<=3;j++){let y=p+(h-2*p)*j/4;x.beginPath();x.setLineDash([3,5]);x.strokeStyle='#29405e';x.lineWidth=1;x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}
+ let max=Math.max(...values,1),min=Math.min(0,...values),span=max-min||1;
+ let pts=values.map((v,i)=>({x:p+(w-2*p)*i/Math.max(1,values.length-1),y:h-p-(v-min)/span*(h-2*p)}));
+ let grad=x.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(20,194,255,.34)');grad.addColorStop(1,'rgba(20,194,255,0)');
+ x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.lineTo(w-p,h-p);x.lineTo(p,h-p);x.closePath();x.fillStyle=grad;x.fill();
+ x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.strokeStyle='#22caff';x.lineWidth=3;x.lineJoin='round';x.lineCap='round';x.shadowColor='#08aaff';x.shadowBlur=12;x.stroke();x.shadowBlur=0;
+ let last=pts[pts.length-1];x.beginPath();x.arc(last.x,last.y,4,0,Math.PI*2);x.fillStyle='#b5f3ff';x.fill();
+}
+
+function showTab(which){const odds=which==='odds';$('painelPrincipal').classList.toggle('hidden',odds);$('painelOdds').classList.toggle('hidden',!odds);$('tabPrincipal').classList.toggle('active',!odds);$('tabOdds').classList.toggle('active',odds);if(odds)calcOdds();else calc()}
+$('tabPrincipal').addEventListener('click',()=>showTab('main'));$('tabOdds').addEventListener('click',()=>showTab('odds'));
+function calcOdds(){
+ const start=Math.max(0,Number($('oddsBank').value)||0), count=Math.max(1,Math.min(100,parseInt($('oddsCount').value)||1)), mode=document.querySelector('input[name="oddsMode"]:checked').value;
+ const host=$('oddsRounds');
+ const existing=[...host.querySelectorAll('input[data-round-odd]')].map(el=>el.value);
+ if(host.children.length!==count){host.innerHTML='';for(let i=0;i<count;i++){const row=document.createElement('div');row.className='round-row';row.innerHTML=`<span>Etapa ${i+1}</span><input data-round-odd="${i}" type="number" min="1.01" step="0.01" value="${existing[i]||$('oddsValue').value||'1.59'}" aria-label="Odd da etapa ${i+1}"><span id="stake-${i}">—</span><span class="round-return" id="return-${i}">—</span>`;host.appendChild(row)}}
+ let balance=start, profit=0, points=[start], rows=[...host.querySelectorAll('input[data-round-odd]')];
+ const carry=$('compoundCarry').checked;
+ for(let i=0;i<count;i++){
+   const odd=Math.max(1.01,Number(rows[i].value)||1.01);
+   const stake=mode==='all'?(carry?balance:start):(profit>0?profit:start);
+   const returned=stake*odd;
+   if(mode==='all') balance=returned;
+   else profit=returned-stake;
+   const total=mode==='all'?(carry?balance:returned):start+profit;
+   $('stake-'+i).textContent=money(stake);
+   $('return-'+i).textContent=money(returned);
+   points.push(total);
+ }
+ const final=points[points.length-1], gain=final-start;
+ $('oddsFinal').textContent=money(final);$('oddsGain').textContent='Lucro projetado: '+money(gain);$('oddsInitial').textContent=money(start);$('oddsProfit').textContent=money(gain);
+ $('nextStake').textContent=money(mode==='all'?final:profit);
+ drawOdds(points);
+}
+function drawOdds(values){const c=$('oddsChart'),dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();if(!rect.width)return;c.width=rect.width*dpr;c.height=170*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);let w=rect.width,h=170,p=12;x.clearRect(0,0,w,h);let max=Math.max(...values,1),min=Math.min(0,...values),span=max-min||1;for(let j=1;j<=3;j++){let y=p+(h-2*p)*j/4;x.beginPath();x.setLineDash([3,5]);x.strokeStyle='#29405e';x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}let pts=values.map((v,i)=>({x:p+(w-2*p)*i/Math.max(1,values.length-1),y:h-p-(v-min)/span*(h-2*p)}));x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.strokeStyle='#22caff';x.lineWidth=3;x.lineJoin='round';x.stroke();let last=pts[pts.length-1];x.beginPath();x.arc(last.x,last.y,4,0,Math.PI*2);x.fillStyle='#b5f3ff';x.fill()}
+document.querySelectorAll('[data-odds-step]').forEach(b=>b.addEventListener('click',()=>{$('oddsCount').value=Math.max(1,Math.min(100,(parseInt($('oddsCount').value)||1)+Number(b.dataset.oddsStep)));calcOdds()}));
+['oddsBank','oddsValue','oddsCount'].forEach(id=>$(id).addEventListener('input',calcOdds));document.querySelectorAll('input[name="oddsMode"]').forEach(el=>el.addEventListener('change',calcOdds));$('compoundCarry').addEventListener('change',calcOdds);$('oddsRounds').addEventListener('input',calcOdds);$('oddsSimulate').addEventListener('click',calcOdds);
+
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{let el=$(b.dataset.step),delta=Number(b.dataset.delta);el.value=Math.max(0,(parseInt(el.value)||0)+delta);calc()}));
+['capital','aporte','meses','dias','taxa','periodo'].forEach(id=>$(id).addEventListener('input',calc));
+$('simular').addEventListener('click',calc);window.addEventListener('resize',calc);calc();
+
+const atlasShareUrl='https://juniorcoto1987-cell.github.io/Atlas-mobile1/';
+$('qrOpen').addEventListener('click',()=>{
+ const modal=$('qrModal'); modal.style.display='flex';
+ const box=$('qrImage');
+ if(!box.dataset.done){
+  if(window.QRCode){new QRCode(box,{text:atlasShareUrl,width:210,height:210,colorDark:'#07101f',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});box.dataset.done='1';}
+  else{$('qrMsg').textContent='Não foi possível carregar o QR agora. Copie o link abaixo.';}
+ }
 });
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}\n</script></body></html>
+$('qrClose').addEventListener('click',()=>$('qrModal').style.display='none');
+$('qrModal').addEventListener('click',e=>{if(e.target===$('qrModal'))$('qrModal').style.display='none';});
+$('qrCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(atlasShareUrl);$('qrMsg').textContent='Link copiado: '+atlasShareUrl;}catch(e){$('qrMsg').textContent=atlasShareUrl;}});
+
+</script></body></html>
