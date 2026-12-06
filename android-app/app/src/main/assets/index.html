@@ -117,16 +117,38 @@ function calc(){
  $('investido').textContent=money(totalInvest);$('juros').textContent=money(final-totalInvest);
  $('chartEnd').textContent=totalDays?`${totalDays} DIAS`:'PRAZO FINAL';draw(values);
 }
+const chartAnimations=new WeakMap();
+function drawSaucer(ctx,x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // Feixe de luz azul apontando para baixo.
+ const beam=ctx.createLinearGradient(0,5,0,43);beam.addColorStop(0,'rgba(67,203,255,.34)');beam.addColorStop(1,'rgba(67,203,255,0)');
+ ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(-7,5);ctx.lineTo(7,5);ctx.lineTo(24,43);ctx.lineTo(-24,43);ctx.closePath();ctx.fill();
+ ctx.shadowColor='#37cfff';ctx.shadowBlur=13;
+ const dome=ctx.createLinearGradient(0,-13,0,0);dome.addColorStop(0,'#d8faff');dome.addColorStop(.55,'#54d9ff');dome.addColorStop(1,'#1687d8');
+ ctx.fillStyle=dome;ctx.beginPath();ctx.ellipse(0,-3,9,7,0,Math.PI,Math.PI*2);ctx.fill();
+ const hull=ctx.createLinearGradient(0,-2,0,7);hull.addColorStop(0,'#d9faff');hull.addColorStop(.45,'#5bdcff');hull.addColorStop(1,'#1266b7');
+ ctx.fillStyle=hull;ctx.beginPath();ctx.ellipse(0,2,18,5.5,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#e8fbff';[-10,-4,4,10].forEach(px=>{ctx.beginPath();ctx.arc(px,3,1.2,0,Math.PI*2);ctx.fill()});
+ ctx.restore();
+}
+function animateChart(canvas,paint){
+ const previous=chartAnimations.get(canvas);if(previous)cancelAnimationFrame(previous);
+ let started=0,duration=5200;
+ const frame=now=>{if(!started)started=now;const progress=((now-started)%duration)/duration;paint(progress);const id=requestAnimationFrame(frame);chartAnimations.set(canvas,id)};
+ const id=requestAnimationFrame(frame);chartAnimations.set(canvas,id);
+}
 function draw(values){
- const c=$('chart'),dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();c.width=rect.width*dpr;c.height=rect.height*dpr;
- const x=c.getContext('2d');x.scale(dpr,dpr);let w=rect.width,h=rect.height,p=10;
- x.clearRect(0,0,w,h);for(let j=1;j<=3;j++){let y=p+(h-2*p)*j/4;x.beginPath();x.setLineDash([3,5]);x.strokeStyle='#29405e';x.lineWidth=1;x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}
- let max=Math.max(...values,1),min=Math.min(0,...values),span=max-min||1;
- let pts=values.map((v,i)=>({x:p+(w-2*p)*i/Math.max(1,values.length-1),y:h-p-(v-min)/span*(h-2*p)}));
- let grad=x.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(20,194,255,.34)');grad.addColorStop(1,'rgba(20,194,255,0)');
+ const c=$('chart'),dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;c.width=rect.width*dpr;c.height=rect.height*dpr;
+ const w=rect.width,h=rect.height,p=10,max=Math.max(...values,1),min=Math.min(0,...values),span=max-min||1;
+ const pts=values.map((v,i)=>({x:p+(w-2*p)*i/Math.max(1,values.length-1),y:h-p-(v-min)/span*(h-2*p)}));
+ animateChart(c,t=>{const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ for(let j=1;j<=3;j++){let y=p+(h-2*p)*j/4;x.beginPath();x.setLineDash([3,5]);x.strokeStyle='#29405e';x.lineWidth=1;x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}x.setLineDash([]);
+ const grad=x.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(20,194,255,.34)');grad.addColorStop(1,'rgba(20,194,255,0)');
  x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.lineTo(w-p,h-p);x.lineTo(p,h-p);x.closePath();x.fillStyle=grad;x.fill();
  x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.strokeStyle='#22caff';x.lineWidth=3;x.lineJoin='round';x.lineCap='round';x.shadowColor='#08aaff';x.shadowBlur=12;x.stroke();x.shadowBlur=0;
- let last=pts[pts.length-1];x.beginPath();x.arc(last.x,last.y,4,0,Math.PI*2);x.fillStyle='#b5f3ff';x.fill();
+ const pos=t*(pts.length-1),idx=Math.min(pts.length-2,Math.floor(pos)),f=pos-idx,a=pts[idx]||pts[0],b=pts[idx+1]||a,ux=a.x+(b.x-a.x)*f,uy=a.y+(b.y-a.y)*f;
+ x.beginPath();x.arc(ux,uy,3,0,Math.PI*2);x.fillStyle='#b5f3ff';x.fill();drawSaucer(x,ux,uy-19,.78);
+ });
 }
 
 function showTab(which){const odds=which==='odds';$('painelPrincipal').classList.toggle('hidden',odds);$('painelOdds').classList.toggle('hidden',!odds);$('tabPrincipal').classList.toggle('active',!odds);$('tabOdds').classList.toggle('active',odds);if(odds)calcOdds();else calc()}
@@ -154,7 +176,17 @@ function calcOdds(){
  $('nextStake').textContent=money(mode==='all'?final:profit);
  drawOdds(points);
 }
-function drawOdds(values){const c=$('oddsChart'),dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();if(!rect.width)return;c.width=rect.width*dpr;c.height=170*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);let w=rect.width,h=170,p=12;x.clearRect(0,0,w,h);let max=Math.max(...values,1),min=Math.min(0,...values),span=max-min||1;for(let j=1;j<=3;j++){let y=p+(h-2*p)*j/4;x.beginPath();x.setLineDash([3,5]);x.strokeStyle='#29405e';x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}let pts=values.map((v,i)=>({x:p+(w-2*p)*i/Math.max(1,values.length-1),y:h-p-(v-min)/span*(h-2*p)}));x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.strokeStyle='#22caff';x.lineWidth=3;x.lineJoin='round';x.stroke();let last=pts[pts.length-1];x.beginPath();x.arc(last.x,last.y,4,0,Math.PI*2);x.fillStyle='#b5f3ff';x.fill()}
+function drawOdds(values){
+ const c=$('oddsChart'),dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();if(!rect.width)return;c.width=rect.width*dpr;c.height=170*dpr;
+ const w=rect.width,h=170,p=12,max=Math.max(...values,1),min=Math.min(0,...values),span=max-min||1;
+ const pts=values.map((v,i)=>({x:p+(w-2*p)*i/Math.max(1,values.length-1),y:h-p-(v-min)/span*(h-2*p)}));
+ animateChart(c,t=>{const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ for(let j=1;j<=3;j++){let y=p+(h-2*p)*j/4;x.beginPath();x.setLineDash([3,5]);x.strokeStyle='#29405e';x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}x.setLineDash([]);
+ x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.strokeStyle='#22caff';x.lineWidth=3;x.lineJoin='round';x.stroke();
+ const pos=t*(pts.length-1),idx=Math.min(pts.length-2,Math.floor(pos)),f=pos-idx,a=pts[idx]||pts[0],b=pts[idx+1]||a,ux=a.x+(b.x-a.x)*f,uy=a.y+(b.y-a.y)*f;
+ x.beginPath();x.arc(ux,uy,3,0,Math.PI*2);x.fillStyle='#b5f3ff';x.fill();drawSaucer(x,ux,uy-19,.72);
+ });
+}
 document.querySelectorAll('[data-odds-step]').forEach(b=>b.addEventListener('click',()=>{$('oddsCount').value=Math.max(1,Math.min(100,(parseInt($('oddsCount').value)||1)+Number(b.dataset.oddsStep)));calcOdds()}));
 ['oddsBank','oddsValue','oddsCount'].forEach(id=>$(id).addEventListener('input',calcOdds));document.querySelectorAll('input[name="oddsMode"]').forEach(el=>el.addEventListener('change',calcOdds));$('compoundCarry').addEventListener('change',calcOdds);$('oddsRounds').addEventListener('input',calcOdds);$('oddsSimulate').addEventListener('click',calcOdds);
 
