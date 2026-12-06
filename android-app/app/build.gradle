@@ -4,10 +4,10 @@ android {
     namespace 'br.com.juroscompostos'
     compileSdk 35
     defaultConfig {
-        applicationId 'br.com.juroscompostos'
+        applicationId 'br.com.juroscompostos.atlasteste'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.0-teste'
     }
 }
